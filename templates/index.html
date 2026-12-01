@@ -1,0 +1,392 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Project Management Hub</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <div class="logo-icon">M</div>
+            <div>
+                <h3>Manageko.</h3>
+                <small>Project Workspace</small>
+            </div>
+        </div>
+
+        <p class="side-heading">MAIN MENU</p>
+
+        <a href="#">⌕ &nbsp; Search</a>
+        <a href="#">♧ &nbsp; Notifications</a>
+        <a href="#">▦ &nbsp; Calendar</a>
+        <a href="#">⚙ &nbsp; Settings</a>
+
+        <p class="side-heading">MY PROJECTS</p>
+
+        <a href="{{ url_for('home') }}" class="project-link">
+            All Projects
+        </a>
+
+        
+{% for project in projects %}
+
+<div class="project-item">
+
+    <a href="{{ url_for('home', project_id=project.id) }}"
+       class="project-link">
+
+        <span class="project-dot"></span>
+
+        <div class="project-info">
+            <strong>{{ project.name }}</strong>
+
+            <div class="progress-track">
+                <div class="progress-fill"
+                     style="width: {{ project.progress }}%">
+                </div>
+            </div>
+
+            <small>
+                {{ project.completed_tasks }}/{{ project.total_tasks }}
+                tasks completed ({{ project.progress }}%)
+            </small>
+        </div>
+
+    </a>
+
+    <form action="{{ url_for('delete_project', project_id=project.id) }}"
+          method="POST"
+          onsubmit="return confirm('Delete this project? Its tasks will be kept without a project.');">
+
+        <button type="submit" class="delete-project-btn"
+                title="Delete project">
+            ×
+        </button>
+
+    </form>
+
+</div>
+
+{% endfor %}
+
+
+        <!-- CREATE PROJECT -->
+        <form action="{{ url_for('create_project') }}"
+              method="POST"
+              class="sidebar-form">
+
+            <input type="text"
+                   name="project_name"
+                   placeholder="New project name"
+                   required>
+
+            <input type="text"
+                   name="project_description"
+                   placeholder="Project description">
+
+            <button type="submit">+ Create New</button>
+        </form>
+
+        <div class="security-card">
+            <div class="security-icon">🛡</div>
+            <h4>Your workspace</h4>
+            <p>Manage your projects and tasks in one place.</p>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <span>My Pages / <b>Project Workspace</b></span>
+
+            <div class="top-actions">
+                <span>☆</span>
+                <span>⚙</span>
+                <div class="avatar">N</div>
+            </div>
+
+        </header>
+
+
+        <!-- PROJECT HEADER -->
+        <section class="project-header">
+
+            <div class="project-title">
+                <div class="title-icon">C</div>
+
+                <div>
+                    <h1>AI Project Management Hub</h1>
+                    <p>Manage your team's work efficiently</p>
+                </div>
+            </div>
+
+            <button class="invite-btn" type="button">＋ Invite</button>
+
+        </section>
+
+
+        <!-- DASHBOARD STATISTICS -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <span>Total Projects</span>
+                <h2>{{ project_count }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <span>Total Tasks</span>
+                <h2>{{ task_count }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <span>Completed Tasks</span>
+                <h2>{{ completed_count }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <span>Pending Tasks</span>
+                <h2>{{ pending_count }}</h2>
+            </div>
+
+        </section>
+
+
+        <!-- NAVIGATION -->
+        <nav class="tabs">
+            <a class="active" href="#">▦ Kanban</a>
+            <a href="#">▤ Table</a>
+            <a href="#">☷ List</a>
+            <a href="#">◷ Timeline</a>
+        </nav>
+
+
+        <!-- BOARD TOOLBAR -->
+        <div class="toolbar">
+
+            <input id="searchInput"
+                   type="text"
+                   placeholder="⌕ Search tasks...">
+
+            <select id="priorityFilter">
+                <option value="all">All priorities</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+            </select>
+
+        </div>
+
+
+        <!-- CREATE TASK FORM -->
+        <form class="new-task-form"
+              action="{{ url_for('create_task') }}"
+              method="POST">
+
+            <input type="text"
+                   name="task_title"
+                   placeholder="Enter a new task..."
+                   required>
+
+            <input type="text"
+                   name="task_description"
+                   placeholder="Enter task description">
+
+            <select name="project_id">
+                <option value="">No Project</option>
+
+                {% for project in projects %}
+                <option value="{{ project.id }}">
+                    {{ project.name }}
+                </option>
+                {% endfor %}
+
+            </select>
+
+            <select name="priority">
+                <option value="High">High</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="Low">Low</option>
+            </select>
+
+            <select name="status">
+                <option value="To-do">To-do</option>
+                <option value="On Progress">On Progress</option>
+                <option value="In Review">In Review</option>
+                <option value="Completed">Completed</option>
+            </select>
+
+            <button type="submit">+ New Task</button>
+
+        </form>
+
+
+        <!-- KANBAN BOARD -->
+        <section class="board">
+
+            {% set columns = [
+                ('To-do', 'todo', 'blue'),
+                ('On Progress', 'progress', 'purple'),
+                ('In Review', 'review', 'orange'),
+                ('Completed', 'completed', 'green')
+            ] %}
+
+            {% for status, css_class, color in columns %}
+
+            <div class="column">
+
+                <!-- COLUMN HEADING -->
+                <div class="column-heading">
+
+                    <div>
+                        <span class="status-dot {{ color }}"></span>
+
+                        <b>{{ status }}</b>
+
+                        <span class="count">
+                            {{ tasks|selectattr('status', 'equalto', status)|list|length }}
+                        </span>
+                    </div>
+
+                    <span>＋</span>
+
+                </div>
+
+
+                <!-- TASK CARDS -->
+                {% for task in tasks %}
+
+                    {% if task.status == status %}
+
+                    <article class="task-card"
+                             data-priority="{{ task.priority }}">
+
+                        <div class="task-labels">
+
+                            <span class="category">
+                                ▣ {{ task.project_name if task.project_name else 'No Project' }}
+                            </span>
+
+                            <span class="priority {{ task.priority|lower }}">
+                                {{ task.priority }}
+                            </span>
+
+                        </div>
+
+
+                        <h3>{{ task.title }}</h3>
+
+                        <p class="task-description">
+                            {{ task.description or 'No description added.' }}
+                        </p>
+
+
+                        <!-- TASK FOOTER -->
+                        <div class="task-footer">
+
+                            <div class="members">
+                                <span class="avatar small">N</span>
+                            </div>
+
+
+                            <!-- TASK ACTIONS -->
+                            <div class="task-actions">
+
+                                <!-- CHANGE STATUS -->
+                                <form action="{{ url_for('update_status', task_id=task.id) }}"
+                                      method="POST">
+
+                                    <select name="status"
+                                            onchange="this.form.submit()">
+
+                                        <option value="To-do"
+                                            {% if status == 'To-do' %}selected{% endif %}>
+                                            To-do
+                                        </option>
+
+                                        <option value="On Progress"
+                                            {% if status == 'On Progress' %}selected{% endif %}>
+                                            On Progress
+                                        </option>
+
+                                        <option value="In Review"
+                                            {% if status == 'In Review' %}selected{% endif %}>
+                                            In Review
+                                        </option>
+
+                                        <option value="Completed"
+                                            {% if status == 'Completed' %}selected{% endif %}>
+                                            Completed
+                                        </option>
+
+                                    </select>
+
+                                </form>
+
+
+                                <!-- EDIT TASK -->
+                                <a class="edit-btn"
+                                   href="{{ url_for('edit_task', task_id=task.id) }}">
+                                    Edit
+                                </a>
+
+
+                                <!-- DELETE TASK -->
+                                <form action="{{ url_for('delete_task', task_id=task.id) }}"
+                                      method="POST"
+                                      onsubmit="return confirm('Delete this task?');">
+
+                                    <button class="delete-btn"
+                                            type="submit">
+                                        ×
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                    {% endif %}
+
+                {% endfor %}
+
+            </div>
+
+            {% endfor %}
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer>
+            AI-Augmented Project Management Hub © 2026
+        </footer>
+
+    </main>
+
+</div>
+
+
+<!-- JAVASCRIPT -->
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>

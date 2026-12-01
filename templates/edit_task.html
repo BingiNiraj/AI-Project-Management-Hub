@@ -1,0 +1,96 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Task | Project Management Hub</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="edit-task-container">
+
+        <h2>Edit Task</h2>
+        <p>Update your task details below.</p>
+
+        <form method="POST"
+              action="{{ url_for('edit_task', task_id=task.id) }}">
+
+            <label>Task Title</label>
+
+            <input
+                type="text"
+                name="task_title"
+                value="{{ task.title }}"
+                placeholder="Enter task title"
+                required
+            >
+
+            <label>Task Description</label>
+
+            <textarea
+                name="task_description"
+                rows="5"
+                placeholder="Enter task description"
+            >{{ task.description or '' }}</textarea>
+
+            <label>Priority</label>
+
+            <select name="priority">
+                <option value="High"
+                    {% if task.priority == 'High' %}selected{% endif %}>
+                    High
+                </option>
+
+                <option value="Medium"
+                    {% if task.priority == 'Medium' %}selected{% endif %}>
+                    Medium
+                </option>
+
+                <option value="Low"
+                    {% if task.priority == 'Low' %}selected{% endif %}>
+                    Low
+                </option>
+            </select>
+
+            <label>Status</label>
+
+            <select name="status">
+                <option value="To-do"
+                    {% if task.status == 'To-do' %}selected{% endif %}>
+                    To-do
+                </option>
+
+                <option value="On Progress"
+                    {% if task.status == 'On Progress' %}selected{% endif %}>
+                    On Progress
+                </option>
+
+                <option value="In Review"
+                    {% if task.status == 'In Review' %}selected{% endif %}>
+                    In Review
+                </option>
+
+                <option value="Completed"
+                    {% if task.status == 'Completed' %}selected{% endif %}>
+                    Completed
+                </option>
+            </select>
+
+            <div class="edit-buttons">
+                <button type="submit">Save Changes</button>
+
+                <a href="{{ url_for('home') }}">Cancel</a>
+            </div>
+
+        </form>
+
+    </div>
+
+</body>
+</html>
